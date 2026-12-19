@@ -17,7 +17,7 @@ const chapters = [
     id: 'pequenas-coisas', label: 'Seu jeitinho', kind: 'photos', theme: 'scrapbook-pair',
     title: 'As pequenas coisas.',
     text: 'Gosto desse seu jeitinho, das suas caras e de como qualquer bobeira vira uma lembrança boa. Que seus 19 tenham muito chocolate, dias leves e esse seu sorriso lindo.',
-    doodle: 'adoro te ver sorrindo ♡',
+    doodle: 'adoro seu jeito e seu sorriso ♡',
     photos: [
       { file: 'soso-oculos.jpg', caption: 'o teste de óculos', alt: 'Sophia tirando uma selfie com óculos escuros' },
       { file: 'soso-chocolate.jpg', caption: 'pausa pro Kinder', alt: 'Sophia segurando um chocolate Kinder Bueno' }
@@ -27,7 +27,7 @@ const chapters = [
     id: 'celular', label: 'A confusão', kind: 'photos', theme: 'phone-story',
     title: 'E o meu celular?!',
     text: 'Você conseguiu levar meu celular pra sua cidade e ainda deixou essa foto de lembrança. KKKK. Que venham muitas outras histórias nossas, princesa (de preferência com meu celular comigo).',
-    doodle: 'minha princesa é perigosa 😂',
+    doodle: 'minha princesa é perigosa',
     photos: [{ file: 'celular.jpg', caption: 'ai gente, que confusão danada', alt: 'Sophia mostrando o celular que levou para a cidade dela' }]
   },
   {
@@ -93,10 +93,26 @@ let gestureLearned = false;
 let activeTurn = null;
 const bookStage = $('#book-stage');
 
+function setHeartText(node, text) {
+  const parts = text.split(/(♡|💙)/u);
+  if (parts.length === 1) { node.textContent = text; return; }
+  node.replaceChildren();
+  parts.forEach((part, index) => {
+    if (!part) return;
+    if (index % 2 === 0) node.append(part);
+    else {
+      const heart = document.createElement('span');
+      heart.className = 'heart';
+      heart.textContent = '♥';
+      node.append(heart);
+    }
+  });
+}
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
+  if (text !== undefined) setHeartText(node, text);
   return node;
 }
 
@@ -331,7 +347,7 @@ function openBook() {
     busy = false;
     render();
     $('#corner-next').focus({ preventScroll: true });
-  }, prefersReducedMotion() ? 0 : 980);
+  }, prefersReducedMotion() ? 1700 : 2800);
 }
 
 function closeBook() {
@@ -539,7 +555,7 @@ function revealLetter(button, letter) {
     button.classList.remove('opening-envelope');
     if (!button.isConnected || busy || !isOpen || document.querySelector('dialog[open]')) return;
     $('#letter-title').textContent = letter.title;
-    $('#letter-content').textContent = letter.text;
+    setHeartText($('#letter-content'), letter.text);
     $('#letter-dialog').showModal();
   };
   if (prefersReducedMotion()) open();
@@ -553,8 +569,8 @@ function celebrate() {
   wishMade = true;
   cake.classList.add('wish-made');
   cake.disabled = true;
-  $('#wish-result').textContent = finalMessage;
-  $('#wish-button').textContent = 'Pedido feito. Feliz 19! ♡';
+  setHeartText($('#wish-result'), finalMessage);
+  setHeartText($('#wish-button'), 'Pedido feito. Feliz 19! ♡');
   $('#wish-button').disabled = true;
   fitBook();
   clearTimeout(wishTimer);

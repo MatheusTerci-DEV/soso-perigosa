@@ -4,6 +4,7 @@
   --ink: #304c65;
   --muted: #597184;
   --blue: #37658c;
+  --heart: #c74452;
   --paper: #fffdf7;
   --serif: 'Playfair Display', Georgia, serif;
   --sans: 'DM Sans', Arial, sans-serif;
@@ -18,6 +19,7 @@ button:disabled { opacity: .38; cursor: default; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #7ca6ca; outline-offset: 3px; }
 [hidden] { display: none !important; }
 ::selection { background: #c5d9ea; }
+.heart { color: var(--heart); font-family: Arial, sans-serif; }
 
 .experience {
   height: 100vh;
@@ -48,7 +50,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 }
 .ambient-header { padding: 14px 2px 8px; }
 .ambient-footer { padding: 8px 2px 11px; }
-.ambient-footer > span:last-child { font-size: 18px; color: #698aa6; }
+.ambient-footer > span:last-child { font-size: 18px; color: var(--heart); }
 .ambient-star { position: absolute; color: #93afc6; z-index: -1; pointer-events: none; }
 .star-a { left: 6%; top: 24%; font-size: 35px; transform: rotate(-14deg); }
 .star-b { right: 7%; top: 66%; font-size: 25px; }
@@ -389,7 +391,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 dialog { border: 1px solid #d9e0e6; border-radius: 10px; background: var(--paper); color: var(--ink); padding: 25px; width: 390px; max-width: calc(100% - 28px); max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow: auto; box-shadow: 0 25px 90px #1b34454a; }
 dialog::backdrop { background: #203e57a1; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 .dialog-close { position: absolute; top: 4px; right: 5px; width: 48px; height: 48px; font-size: 29px; background: transparent; color: #65839b; padding: 5px; }
-.letter-seal { font-size: 35px; color: #8aa6c0; }
+.letter-seal { font-size: 35px; color: var(--heart); }
 dialog h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -.7px; margin: 16px 0; }
 #letter-content { white-space: pre-line; font-size: 16px; color: #465f70; line-height: 1.65; }
 #letter-dialog .handwritten { font-size: 23px; margin: 18px 0 0; }

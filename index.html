@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#dce9f3"><meta name="description" content="Um livro interativo para os 19 anos da Soso."><title>O livro da Soso · 19 anos</title><link rel="stylesheet" href="styles.css?v=2"><script src="app.js?v=2" defer></script></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#dce9f3"><meta name="description" content="Um livro interativo para os 19 anos da Soso."><title>O livro da Soso · 19 anos</title><link rel="stylesheet" href="styles.css?v=3"><script src="app.js?v=3" defer></script></head>
 <body>
   <main class="experience" id="experience">
     <header class="ambient-header"><span>UM PRESENTE PARA VOCÊ</span><span>20 DE DEZEMBRO · 2026</span></header>
@@ -9,14 +9,14 @@
       <p class="cover-whisper">uma surpresa para você, minha princesa.</p>
       <button class="closed-book" id="open-book" aria-label="Abrir o livro da Soso">
         <span class="cover-pages" aria-hidden="true"></span>
-        <span class="cover-inside" aria-hidden="true"><span>Para você,</span><strong>Soso ♡</strong></span>
+        <span class="cover-inside" aria-hidden="true"><span>Para você,</span><strong>Soso <span class="heart">♥</span></strong></span>
         <span class="cover-hinge"><span class="cover-face"><span class="cover-border"></span><span class="cover-portrait" aria-hidden="true"><img src="media/soso-azul.jpg" alt=""></span><span class="cover-title">O livro<br>da <em>Soso.</em></span><span class="cover-subtitle">dezenove voltas ao sol</span><span class="cover-date">20.12.2026</span></span><span class="cover-back" aria-hidden="true"></span></span>
       </button>
       <button class="open-invitation" id="open-invitation">Toque para abrir seu livro <span>↗</span></button>
       <p class="cover-footnote">feito de azul, lembranças e afeto</p>
     </section>
     <section class="reading-scene" id="reading-scene" aria-label="Livro aberto" hidden inert>
-      <div class="reading-top"><button id="close-book" class="quiet-button">← Fechar</button><span class="reading-name">minha princesa ♡</span><button id="edit-page" class="quiet-button" hidden>Personalizar <span>✎</span></button></div>
+      <div class="reading-top"><button id="close-book" class="quiet-button">← Fechar</button><span class="reading-name">minha princesa <span class="heart">♥</span></span><button id="edit-page" class="quiet-button" hidden>Personalizar <span>✎</span></button></div>
       <div class="book-stage" id="book-stage">
         <div class="book-board" aria-hidden="true"></div>
         <div class="spread" id="spread" aria-live="polite"></div>
@@ -28,11 +28,11 @@
       </div>
       <div class="reading-controls" aria-label="Progresso do livro"><div class="reading-progress"><span id="chapter-label" aria-live="polite"></span><div id="page-dots" class="page-dots" aria-hidden="true"></div></div><p class="reading-hint" id="reading-hint">Arraste a estrelinha para a esquerda ou toque nela.</p></div>
     </section>
-    <footer class="ambient-footer"><span>PARA SOPHIA, COM CARINHO.</span><span>♡</span></footer>
+    <footer class="ambient-footer"><span>PARA SOPHIA, COM CARINHO.</span><span class="heart">♥</span></footer>
   </main>
   <dialog id="photo-dialog" aria-label="Foto do álbum"><button class="dialog-close" aria-label="Fechar">×</button><div id="full-photo-frame"><img id="full-photo" alt="Lembrança da Soso"></div><p id="full-caption" class="handwritten"></p><button class="quiet-button" id="replace-photo" hidden>Trocar esta foto ↗</button></dialog>
   <dialog id="video-dialog" aria-labelledby="video-title"><button class="dialog-close" aria-label="Fechar">×</button><p class="eyebrow">UMA MEMÓRIA EM MOVIMENTO</p><h2 id="video-title"></h2><video id="memory-video" controls playsinline preload="metadata"></video><p id="video-error" role="status" hidden>Não consegui reproduzir o vídeo. <a id="video-link" href="">Abrir vídeo</a></p></dialog>
-  <dialog id="letter-dialog" aria-labelledby="letter-title"><button class="dialog-close" aria-label="Fechar">×</button><span class="letter-seal">♡</span><p class="eyebrow">UMA CARTINHA PARA SOSO</p><h2 id="letter-title"></h2><p id="letter-content"></p><p class="handwritten">com todo o carinho do mundo.</p></dialog>
+  <dialog id="letter-dialog" aria-labelledby="letter-title"><button class="dialog-close" aria-label="Fechar">×</button><span class="letter-seal heart">♥</span><p class="eyebrow">UMA CARTINHA PARA SOSO</p><h2 id="letter-title"></h2><p id="letter-content"></p><p class="handwritten">com todo o carinho do mundo.</p></dialog>
   <dialog id="edit-dialog" aria-labelledby="edit-title-heading"><button class="dialog-close" aria-label="Fechar">×</button><p class="eyebrow">DO SEU JEITINHO</p><h2 id="edit-title-heading">Guardar uma lembrança</h2><form id="edit-form"><label>Título<input id="edit-title" maxlength="65" required></label><label>História<textarea id="edit-text" rows="5" maxlength="650" required></textarea></label><label>Legenda da primeira foto<input id="edit-caption" maxlength="70" required></label><button class="primary-button" type="submit">Salvar nesta página ♡</button></form><p class="storage-note">Esta edição é só para a prévia neste navegador. Para incluir na versão compartilhada, os arquivos do projeto devem ser atualizados.</p></dialog>
   <input type="file" accept="image/*" id="photo-input" hidden><div class="toast" id="toast" role="status"></div><div id="confetti" class="confetti-container" aria-hidden="true"></div>
 </body></html>
