@@ -85,7 +85,7 @@ const videos = [
   { file: 'video-01.mp4', poster: 'video-01-poster.png', title: 'O filtro do frango', duration: '0:06' },
   { file: 'video-02.mp4', poster: 'video-02-poster.png', title: 'Nós no espelho', duration: '0:11' },
   { file: 'video-03.mp4', poster: 'video-03-poster.png', title: 'Momentos à noite', duration: '0:05' },
-  { file: 'video-04.mp4', poster: 'video-04-poster.png', title: 'Em tons de azul', duration: '0:03' }
+  { file: 'video-04.mp4', poster: 'soso-azul.jpg', title: 'Em tons de azul', duration: '0:03' }
 ];
 
 const letters = [
