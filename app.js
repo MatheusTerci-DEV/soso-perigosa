@@ -248,18 +248,18 @@ function updateControls() {
   $('#close-book').disabled = busy;
   $('#corner-back').hidden = currentPage === 0;
   $('#corner-next').hidden = currentPage === chapters.length - 1;
-  $('#corner-back').disabled = busy;
-  $('#corner-next').disabled = busy;
+  $('#corner-back').setAttribute('aria-disabled', String(busy));
+  $('#corner-next').setAttribute('aria-disabled', String(busy));
   $('#edit-page').hidden = !authorMode || chapter.kind !== 'photos';
   $('#edit-page').disabled = busy;
   $('.reading-name').hidden = authorMode && chapter.kind === 'photos';
   $('#chapter-label').textContent = `${currentPage + 1} / ${chapters.length} · ${chapter.label}`;
   $('#gesture-guide').hidden = !isOpen || busy || gestureLearned || currentPage !== 0;
   $('#reading-hint').textContent = !gestureLearned && currentPage === 0
-    ? 'Segure a estrelinha e arraste para a esquerda.'
+    ? 'Arraste a estrelinha para a esquerda ou toque nela.'
     : currentPage === chapters.length - 1
-      ? 'Arraste a folha para a direita para voltar.'
-      : 'Arraste a folha para os lados.';
+      ? 'Deslize para a direita ou toque na ponta para voltar.'
+      : 'Deslize a folha ou toque na estrelinha.';
   $('#reading-hint').classList.toggle('first-hint', !gestureLearned && currentPage === 0);
   const dots = chapters.map((item, index) => {
     const dot = element('span', index === currentPage ? 'active' : '');
@@ -271,7 +271,48 @@ function updateControls() {
 function render() {
   $('#spread').replaceChildren(makePage(currentPage));
   updateControls();
+  fitBook();
 }
+
+function fitPage(page) {
+  if (!page || !page.clientHeight) return false;
+  page.classList.remove('dense', 'allow-overflow');
+  const gallery = page.querySelector('.photo-gallery, .video-gallery');
+  if (page.scrollHeight > page.clientHeight + 2 || (gallery && gallery.clientHeight < 100)) {
+    page.classList.add('dense');
+  }
+  const overflowing = page.scrollHeight > page.clientHeight + 2;
+  page.classList.toggle('allow-overflow', overflowing);
+  const cake = page.querySelector('.birthday-cake');
+  if (cake) cake.style.setProperty('--cake-scale', Math.min(1, cake.clientHeight / 170));
+  return overflowing;
+}
+
+function fitBook() {
+  if (!isOpen || !bookStage.clientHeight) return;
+  bookStage.classList.toggle('compact', bookStage.clientHeight < 495);
+  const displayed = activeTurn?.forward && !activeTurn.reduced ? activeTurn.newPage : $('#spread').firstElementChild;
+  bookStage.classList.toggle('has-overflow', fitPage(displayed));
+  if (activeTurn) fitPage($('.leaf-front').firstElementChild);
+}
+
+let resizeFrame = 0;
+function scheduleFit() {
+  if (resizeFrame) return;
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = 0;
+    const viewport = window.visualViewport;
+    if (!viewport || Math.abs(viewport.scale - 1) < .02) {
+      $('#experience').style.setProperty('--available-height', `${Math.floor(viewport?.height || window.innerHeight)}px`);
+    }
+    fitBook();
+  });
+}
+window.addEventListener('resize', scheduleFit);
+window.visualViewport?.addEventListener('resize', scheduleFit);
+if (typeof ResizeObserver === 'function') new ResizeObserver(scheduleFit).observe(bookStage);
+document.fonts?.ready.then(scheduleFit);
+scheduleFit();
 
 function openBook() {
   if (busy || isOpen) return;
@@ -355,7 +396,7 @@ function beginTurn(index) {
   activeTurn = state;
   busy = true;
   updateControls();
-  spread.inert = true;
+  spread.setAttribute('aria-busy', 'true');
   bookStage.classList.add('turning');
   if (state.reduced) return state;
 
@@ -367,7 +408,14 @@ function beginTurn(index) {
   front.replaceChildren(copy);
   leaf.hidden = false;
   copy.scrollTop = source.scrollTop;
-  if (forward) spread.replaceChildren(newPage);
+  if (forward) {
+    // Keep the touched element connected until the gesture ends on iOS.
+    oldPage.classList.add('turn-source');
+    oldPage.setAttribute('aria-hidden', 'true');
+    spread.append(newPage);
+  }
+  fitPage(forward ? newPage : oldPage);
+  fitPage(copy);
   paintTurn(state, 0);
   return state;
 }
@@ -395,7 +443,9 @@ function finishTurn(state, commit) {
   if (activeTurn !== state) return;
   const spread = $('#spread');
   const target = commit ? state.newPage : state.oldPage;
-  if (spread.firstElementChild !== target) spread.replaceChildren(target);
+  state.oldPage.classList.remove('turn-source');
+  state.oldPage.removeAttribute('aria-hidden');
+  if (spread.firstElementChild !== target || spread.childElementCount > 1) spread.replaceChildren(target);
   if (commit) {
     currentPage = state.index;
     gestureLearned = true;
@@ -405,7 +455,7 @@ function finishTurn(state, commit) {
   $('#turn-leaf').hidden = true;
   $('.leaf-front').replaceChildren();
   spread.style.removeProperty('--cast-shadow');
-  spread.inert = false;
+  spread.removeAttribute('aria-busy');
   bookStage.classList.remove('turning');
   $('#page-magic-light').classList.remove('active');
   if (commit && !state.reduced) {
@@ -415,6 +465,7 @@ function finishTurn(state, commit) {
   activeTurn = null;
   busy = false;
   updateControls();
+  fitBook();
 }
 
 function settleTurn(state, commit) {
@@ -505,6 +556,7 @@ function celebrate() {
   $('#wish-result').textContent = finalMessage;
   $('#wish-button').textContent = 'Pedido feito. Feliz 19! ♡';
   $('#wish-button').disabled = true;
+  fitBook();
   clearTimeout(wishTimer);
   $('#confetti').replaceChildren();
   if (prefersReducedMotion()) return;
@@ -542,91 +594,145 @@ document.addEventListener('keydown', event => {
 let pageGesture = null;
 let suppressTapUntil = 0;
 
-function gestureProgress(gesture, x) {
-  const distance = (gesture.startX - x) * gesture.direction;
-  return clamp(distance / Math.max(1, gesture.width * .84));
+function gestureDistance(gesture, x, y) {
+  const horizontal = (gesture.startX - x) * gesture.direction;
+  // Pulling a bottom corner diagonally upward is also a natural page turn.
+  const upward = gesture.corner ? Math.max(0, gesture.startY - y) * .55 : 0;
+  return Math.max(0, horizontal + upward);
 }
 
-bookStage.addEventListener('pointerdown', event => {
-  if (busy || !isOpen || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
-  const corner = event.target.closest('.page-corner');
+function gestureProgress(gesture, x, y) {
+  return clamp(gestureDistance(gesture, x, y) / Math.max(1, gesture.width * .65));
+}
+
+function startGesture(id, x, y, target, input) {
+  if (busy || !isOpen || pageGesture) return false;
+  const corner = target.closest('.page-corner');
   const bounds = bookStage.getBoundingClientRect();
   pageGesture = {
-    pointerId: event.pointerId,
-    startX: event.clientX, startY: event.clientY,
-    lastX: event.clientX, lastTime: performance.now(), speed: 0,
+    id, input, corner: Boolean(corner),
+    startX: x, startY: y,
+    lastDistance: 0, lastTime: performance.now(), speed: 0,
     lastSpark: null, direction: corner ? Number(corner.dataset.direction) : 0,
     width: bounds.width, height: bounds.height, left: bounds.left, top: bounds.top,
-    turn: null
+    turn: null, moved: false
   };
-});
+  return Boolean(corner);
+}
 
-bookStage.addEventListener('pointermove', event => {
+function moveGesture(id, x, y) {
   const gesture = pageGesture;
-  if (!gesture || event.pointerId !== gesture.pointerId) return;
-  const dx = event.clientX - gesture.startX;
-  const dy = event.clientY - gesture.startY;
+  if (!gesture || id !== gesture.id) return false;
+  const dx = x - gesture.startX;
+  const dy = y - gesture.startY;
+  if (Math.hypot(dx, dy) > 8) gesture.moved = true;
   if (!gesture.turn) {
-    // Leave vertical scrolling and regular taps on the photos undisturbed.
-    if (Math.abs(dx) < 8) return;
-    if (Math.abs(dy) > Math.abs(dx) * 1.15) {
-      pageGesture = null;
-      return;
+    if (!gesture.corner) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * .65) return false;
+      gesture.direction = dx < 0 ? 1 : -1;
+    } else if (dx * gesture.direction > 14 || gestureDistance(gesture, x, y) < 6) {
+      return true;
     }
-    const direction = gesture.direction || (dx < 0 ? 1 : -1);
-    if (direction * dx > 0) return;
-    gesture.direction = direction;
-    const destination = currentPage + direction;
+    const destination = currentPage + gesture.direction;
     if (destination < 0 || destination >= chapters.length) {
-      pageGesture = null;
       suppressTapUntil = performance.now() + 350;
-      return;
+      return false;
     }
-    try { bookStage.setPointerCapture(event.pointerId); } catch {}
+    if (gesture.input === 'pointer') {
+      try { bookStage.setPointerCapture(id); } catch {}
+    }
     gesture.turn = beginTurn(destination);
-    if (!gesture.turn) return;
+    if (!gesture.turn) return false;
   }
 
-  if (event.cancelable) event.preventDefault();
   const now = performance.now();
-  const speed = (gesture.lastX - event.clientX) * gesture.direction / Math.max(1, now - gesture.lastTime);
+  const distance = gestureDistance(gesture, x, y);
+  const speed = (distance - gesture.lastDistance) / Math.max(1, now - gesture.lastTime);
   gesture.speed = .35 * gesture.speed + .65 * speed;
-  gesture.lastX = event.clientX;
+  gesture.lastDistance = distance;
   gesture.lastTime = now;
   gesture.turn.tilt = clamp(dy / gesture.height * 5, -2.5, 2.5);
   const point = {
-    x: clamp(event.clientX - gesture.left, 0, gesture.width),
-    y: clamp(event.clientY - gesture.top, 0, gesture.height)
+    x: clamp(x - gesture.left, 0, gesture.width),
+    y: clamp(y - gesture.top, 0, gesture.height)
   };
-  paintTurn(gesture.turn, gestureProgress(gesture, event.clientX), point);
+  paintTurn(gesture.turn, gestureProgress(gesture, x, y), point);
   if (!gesture.lastSpark || Math.hypot(point.x - gesture.lastSpark.x, point.y - gesture.lastSpark.y) > 25) {
     pageSparkles(point.x, point.y, 2);
     gesture.lastSpark = point;
   }
-});
-
-function endGesture(event, cancelled = false) {
-  const gesture = pageGesture;
-  if (!gesture || event.pointerId !== gesture.pointerId) return;
-  pageGesture = null;
-  if (!gesture.turn) return;
-  suppressTapUntil = performance.now() + 400;
-  if (bookStage.hasPointerCapture(event.pointerId)) bookStage.releasePointerCapture(event.pointerId);
-
-  if (cancelled) {
-    settleTurn(gesture.turn, false);
-    return;
-  }
-  const progress = gestureProgress(gesture, event.clientX);
-  const speed = performance.now() - gesture.lastTime < 120 ? gesture.speed : 0;
-  const commit = progress >= .34 || (progress >= .13 && speed > .4);
-  paintTurn(gesture.turn, progress);
-  settleTurn(gesture.turn, commit);
+  return true;
 }
 
-document.addEventListener('pointerup', event => endGesture(event));
-document.addEventListener('pointercancel', event => endGesture(event, true));
-bookStage.addEventListener('lostpointercapture', event => endGesture(event, true));
+function endGesture(id, x, y, cancelled = false) {
+  const gesture = pageGesture;
+  if (!gesture || id !== gesture.id) return false;
+  pageGesture = null;
+  if (gesture.input === 'pointer' && bookStage.hasPointerCapture(id)) bookStage.releasePointerCapture(id);
+
+  if (!gesture.turn) {
+    if (!cancelled && gesture.corner && !gesture.moved && gesture.input === 'touch') {
+      suppressTapUntil = performance.now() + 400;
+      turnPage(currentPage + gesture.direction);
+      return true;
+    }
+    if (gesture.moved) suppressTapUntil = performance.now() + 350;
+    return gesture.corner || gesture.moved;
+  }
+  suppressTapUntil = performance.now() + 400;
+  if (cancelled) {
+    settleTurn(gesture.turn, false);
+    return true;
+  }
+  const distance = gestureDistance(gesture, x, y);
+  const speed = performance.now() - gesture.lastTime < 120 ? gesture.speed : 0;
+  const threshold = gesture.corner ? Math.min(38, gesture.width * .11) : Math.min(54, gesture.width * .16);
+  const commit = distance >= threshold || (distance >= 22 && speed > .28);
+  paintTurn(gesture.turn, gestureProgress(gesture, x, y));
+  settleTurn(gesture.turn, commit);
+  return true;
+}
+
+bookStage.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch' || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+  startGesture(event.pointerId, event.clientX, event.clientY, event.target, 'pointer');
+});
+document.addEventListener('pointermove', event => {
+  if (pageGesture?.input === 'pointer' && moveGesture(event.pointerId, event.clientX, event.clientY) && event.cancelable) event.preventDefault();
+});
+document.addEventListener('pointerup', event => {
+  if (pageGesture?.input === 'pointer') endGesture(event.pointerId, event.clientX, event.clientY);
+});
+document.addEventListener('pointercancel', event => {
+  if (pageGesture?.input === 'pointer') endGesture(event.pointerId, event.clientX, event.clientY, true);
+});
+bookStage.addEventListener('lostpointercapture', event => {
+  if (pageGesture?.input === 'pointer') endGesture(event.pointerId, event.clientX, event.clientY, true);
+});
+
+// Native touch events keep the gesture active in Safari even when the folded
+// corner is hidden or the finger moves beyond the edge of the paper.
+bookStage.addEventListener('touchstart', event => {
+  if (event.touches.length !== 1) {
+    if (pageGesture?.input === 'touch') endGesture(pageGesture.id, pageGesture.startX, pageGesture.startY, true);
+    return;
+  }
+  const touch = event.changedTouches[0];
+  if (startGesture(touch.identifier, touch.clientX, touch.clientY, event.target, 'touch') && event.cancelable) event.preventDefault();
+}, { passive: false });
+document.addEventListener('touchmove', event => {
+  if (pageGesture?.input !== 'touch') return;
+  const touch = Array.from(event.changedTouches).find(item => item.identifier === pageGesture.id);
+  if (touch && moveGesture(touch.identifier, touch.clientX, touch.clientY) && event.cancelable) event.preventDefault();
+}, { passive: false });
+function finishTouch(event, cancelled = false) {
+  if (pageGesture?.input !== 'touch') return;
+  const touch = Array.from(event.changedTouches).find(item => item.identifier === pageGesture.id);
+  if (!touch) return;
+  if (endGesture(touch.identifier, touch.clientX, touch.clientY, cancelled) && event.cancelable) event.preventDefault();
+}
+document.addEventListener('touchend', event => finishTouch(event), { passive: false });
+document.addEventListener('touchcancel', event => finishTouch(event, true), { passive: false });
 bookStage.addEventListener('dragstart', event => event.preventDefault());
 bookStage.addEventListener('click', event => {
   if (!busy && performance.now() >= suppressTapUntil) return;
