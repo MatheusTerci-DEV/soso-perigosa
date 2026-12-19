@@ -3,6 +3,8 @@
 const $ = selector => document.querySelector(selector);
 const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const media = file => `media/${file}`;
+const versionedMedia = file => `${media(file)}?v=4`;
+const imageSource = file => window.SOSO_IMAGES?.[file] || versionedMedia(file);
 const authorMode = new URLSearchParams(location.search).get('editar') === '1';
 
 const chapters = [
@@ -14,6 +16,12 @@ const chapters = [
     photos: [{ file: 'soso-azul.jpg', caption: 'a aniversariante mais azul', alt: 'Sophia em um quarto iluminado por luzes azuis' }]
   },
   {
+    id: 'azul-video', label: 'Você em azul', kind: 'video', video: 'video-04.mp4',
+    title: 'Você em tons de azul.',
+    text: 'Seu jeitinho, suas fotos e essa cor que combina tanto com você. Que o seu novo ano seja cheio de coisas lindas, minha princesa.',
+    doodle: 'todo azul me lembra você ♡'
+  },
+  {
     id: 'pequenas-coisas', label: 'Seu jeitinho', kind: 'photos', theme: 'scrapbook-pair',
     title: 'As pequenas coisas.',
     text: 'Gosto desse seu jeitinho, das suas caras e de como qualquer bobeira vira uma lembrança boa. Que seus 19 tenham muito chocolate, dias leves e esse seu sorriso lindo.',
@@ -22,6 +30,12 @@ const chapters = [
       { file: 'soso-oculos.jpg', caption: 'o teste de óculos', alt: 'Sophia tirando uma selfie com óculos escuros' },
       { file: 'soso-chocolate.jpg', caption: 'pausa pro Kinder', alt: 'Sophia segurando um chocolate Kinder Bueno' }
     ]
+  },
+  {
+    id: 'filtro-video', label: 'O filtro', kind: 'video', video: 'video-01.mp4',
+    title: 'Só a gente entende.',
+    text: 'Tem algumas coisas que a gente nem precisa explicar. Esse filtro é uma delas. Que nunca faltem motivos pra gente dar risada.',
+    doodle: 'que venham mais momentos assim ♡'
   },
   {
     id: 'celular', label: 'A confusão', kind: 'photos', theme: 'phone-story',
@@ -41,6 +55,12 @@ const chapters = [
     ]
   },
   {
+    id: 'espelho-video', label: 'Nós no espelho', kind: 'video', video: 'video-02.mp4',
+    title: 'Nós no espelho.',
+    text: 'Gosto desses momentos simples com você, até quando a gente só está fazendo um vídeo bobo. São eles que eu quero guardar.',
+    doodle: 'um dia de cada vez, com carinho ♡'
+  },
+  {
     id: 'chamada', label: 'De longe', kind: 'photos', theme: 'call-story',
     title: 'Até de longe tem graça.',
     text: 'Até de longe você dá um jeito de me fazer rir. Que seus 19 venham com muitas risadas, chamadas bobas e mais oportunidades de estar pertinho. Você tem um jeitinho que eu adoro.',
@@ -48,7 +68,10 @@ const chapters = [
     photos: [{ file: 'chamada.jpg', caption: 'com filtro e tudo', alt: 'Nossa chamada de vídeo com filtros engraçados' }]
   },
   {
-    id: 'videos', label: 'Em movimento', kind: 'videos', title: 'Memórias em movimento.'
+    id: 'noite-video', label: 'Mais um momento', kind: 'video', video: 'video-03.mp4',
+    title: 'Mais um pedacinho de nós.',
+    text: 'Tem momentos que passam rapidinho, mas ficam guardados. Que seus 19 tragam muitos outros momentos bonitos pra gente viver.',
+    doodle: 'que venha muita coisa boa ♡'
   },
   {
     id: 'cartinhas', label: 'Três desejos', kind: 'letters', title: 'Três desejos para você.'
@@ -91,6 +114,7 @@ let wishTimer;
 let wishMade = false;
 let gestureLearned = false;
 let activeTurn = null;
+let videoSession = null;
 const bookStage = $('#book-stage');
 
 function setHeartText(node, text) {
@@ -145,7 +169,34 @@ function saveDraft() {
 function photoSource(photo) {
   const replacement = draft.photos[photo.file];
   return typeof replacement === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(replacement)
-    ? replacement : media(photo.file);
+    ? replacement : imageSource(photo.file);
+}
+
+function setPicture(image, file, alt, source = imageSource(file)) {
+  const fallback = versionedMedia(file);
+  image.alt = alt;
+  image.loading = 'eager';
+  image.decoding = 'sync';
+  image.onerror = () => {
+    image.onerror = null;
+    if (source !== fallback) image.src = fallback;
+  };
+  image.src = source;
+}
+
+// Keep the original stills decoded while reading, including on mobile webviews.
+const preparedPictures = [];
+function preparePictures() {
+  const files = new Set(chapters.flatMap(chapter => (chapter.photos || []).map(photo => photo.file)));
+  videos.forEach(video => files.add(video.poster));
+  for (const file of files) {
+    const image = new Image();
+    setPicture(image, file, '');
+    if (image.decode) image.decode().catch(() => {});
+    preparedPictures.push(image);
+  }
+  const cover = $('.cover-portrait img');
+  if (cover) setPicture(cover, 'soso-azul.jpg', '');
 }
 
 function photoCard(photo, caption) {
@@ -153,9 +204,7 @@ function photoCard(photo, caption) {
   card.setAttribute('aria-label', `Ampliar foto: ${caption}`);
   const surface = element('span', `photo-surface${photo.rotation ? ' rotated-photo' : ''}`);
   const image = element('img');
-  image.src = photoSource(photo);
-  image.alt = photo.alt;
-  image.decoding = 'async';
+  setPicture(image, photo.file, photo.alt, photoSource(photo));
   surface.append(image);
   card.append(element('span', 'tape'), surface, element('span', 'photo-caption', caption));
   card.addEventListener('click', () => openPhoto(photo, caption));
@@ -172,26 +221,23 @@ function makePhotoPage(chapter, index) {
   return page;
 }
 
-function makeVideoPage(chapter) {
+function makeVideoPage(chapter, index) {
   const page = element('article', 'book-page videos-page');
-  page.append(element('h2', '', chapter.title), element('p', 'page-text', 'Alguns pedacinhos da nossa história que eu gosto de reviver. Aperta o play, princesa.'));
+  const video = videos.find(item => item.file === chapter.video);
+  page.append(element('p', 'eyebrow', `MEMÓRIA ${String(index + 1).padStart(2, '0')} · VÍDEO`), element('h2', '', chapter.title));
   const gallery = element('div', 'video-gallery');
-  videos.forEach(video => {
-    const button = element('button', 'video-card');
-    button.setAttribute('aria-label', `Assistir ${video.title}`);
-    const preview = element('span', 'video-preview');
-    const image = element('img');
-    image.src = media(video.poster);
-    image.alt = '';
-    image.decoding = 'async';
-    const play = element('span', 'video-play', '▶');
-    play.setAttribute('aria-hidden', 'true');
-    preview.append(image, play, element('span', 'video-duration', video.duration));
-    button.append(preview, element('span', 'video-caption', video.title));
-    button.addEventListener('click', () => openVideo(video));
-    gallery.append(button);
-  });
-  page.append(gallery);
+  const button = element('button', `video-card${video.file === 'video-04.mp4' ? ' square-video' : ''}`);
+  button.setAttribute('aria-label', `Assistir ${video.title}`);
+  const preview = element('span', 'video-preview');
+  const image = element('img');
+  setPicture(image, video.poster, '');
+  const play = element('span', 'video-play', '▶');
+  play.setAttribute('aria-hidden', 'true');
+  preview.append(image, play, element('span', 'video-duration', video.duration));
+  button.append(preview, element('span', 'video-caption', 'Toque para assistir'));
+  button.addEventListener('click', () => openVideo(video));
+  gallery.append(button);
+  page.append(gallery, element('p', 'page-text', chapter.text), element('p', 'handwritten photo-doodle', chapter.doodle));
   return page;
 }
 
@@ -253,7 +299,7 @@ function makePage(index) {
   const chapter = chapters[index];
   switch (chapter.kind) {
     case 'photos': return makePhotoPage(chapter, index);
-    case 'videos': return makeVideoPage(chapter);
+    case 'video': return makeVideoPage(chapter, index);
     case 'letters': return makeLetterPage(chapter);
     case 'wish': return makeWishPage(chapter);
   }
@@ -516,8 +562,7 @@ function openPhoto(photo, caption) {
   if (busy) return;
   photoTarget = photo;
   const image = $('#full-photo');
-  image.src = photoSource(photo);
-  image.alt = photo.alt;
+  setPicture(image, photo.file, photo.alt, photoSource(photo));
   $('#full-photo-frame').classList.toggle('rotated-photo', Boolean(photo.rotation));
   $('#full-caption').textContent = caption;
   $('#replace-photo').hidden = !authorMode;
@@ -527,25 +572,82 @@ function openPhoto(photo, caption) {
 function openVideo(video) {
   if (busy) return;
   const player = $('#memory-video');
+  const session = { video, controller: new AbortController(), retried: false, objectUrl: null, timer: null };
+  videoSession = session;
   $('#video-title').textContent = video.title;
   $('#video-error').hidden = true;
-  $('#video-link').href = media(video.file);
-  player.poster = media(video.poster);
-  player.src = media(video.file);
+  $('#video-link').href = versionedMedia(video.file);
+  setVideoStatus('Carregando o vídeo…');
+  player.poster = imageSource(video.poster);
+  player.src = versionedMedia(video.file);
   $('#video-dialog').showModal();
+  player.load();
+  playVideo(session);
+  session.timer = setTimeout(() => {
+    if (videoSession === session && player.readyState < 2) retryVideo(session);
+  }, 7500);
+}
+
+function setVideoStatus(message = '') {
+  $('#video-status').textContent = message;
+  $('#video-status').hidden = !message;
+}
+
+function playVideo(session) {
+  const player = $('#memory-video');
   const playback = player.play();
-  if (playback) playback.catch(() => { /* The native play button remains available. */ });
+  if (playback) playback.catch(() => {
+    if (videoSession === session && !player.error && player.readyState >= 1) {
+      setVideoStatus('Toque no play para assistir.');
+    }
+  });
+}
+
+async function retryVideo(session) {
+  if (videoSession !== session) return;
+  if (session.retried) {
+    if (session.objectUrl) { setVideoStatus(); $('#video-error').hidden = false; }
+    return;
+  }
+  session.retried = true;
+  clearTimeout(session.timer);
+  setVideoStatus('Preparando o vídeo para o seu celular…');
+  try {
+    const response = await fetch(versionedMedia(session.video.file), { signal: session.controller.signal });
+    if (!response.ok) throw new Error('Não foi possível baixar o vídeo.');
+    const blob = await response.blob();
+    if (videoSession !== session) return;
+    const player = $('#memory-video');
+    if (player.readyState >= 2 && !player.error) return;
+    session.objectUrl = URL.createObjectURL(blob);
+    player.src = session.objectUrl;
+    player.load();
+    playVideo(session);
+  } catch {
+    if (videoSession === session) { setVideoStatus(); $('#video-error').hidden = false; }
+  }
 }
 
 $('#memory-video').addEventListener('error', () => {
-  if ($('#video-dialog').open) $('#video-error').hidden = false;
+  if (videoSession && $('#video-dialog').open) retryVideo(videoSession);
 });
+$('#memory-video').addEventListener('loadeddata', () => {
+  if (videoSession) { clearTimeout(videoSession.timer); setVideoStatus(); }
+});
+$('#memory-video').addEventListener('playing', () => setVideoStatus());
 $('#video-dialog').addEventListener('close', () => {
   const player = $('#memory-video');
+  const session = videoSession;
+  videoSession = null;
+  if (session) {
+    clearTimeout(session.timer);
+    session.controller.abort();
+  }
   player.pause();
   player.removeAttribute('src');
   player.removeAttribute('poster');
   player.load();
+  if (session?.objectUrl) URL.revokeObjectURL(session.objectUrl);
 });
 
 function revealLetter(button, letter) {
@@ -819,4 +921,5 @@ if (authorMode) {
   });
 }
 
+preparePictures();
 render();

@@ -234,16 +234,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .reading-hint { font-size: 12px; line-height: 1.35; text-align: center; color: #4f718b; margin: 4px 0 3px; }
 .reading-hint.first-hint { padding: 7px 13px; background: #fffbecb5; border: 1px solid #d8c7a4a0; border-radius: 20px; font-weight: 600; color: #6c5b3f; }
 
-.videos-page { gap: 12px; justify-content: safe center; }
-.video-gallery { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1 1 0; min-height: 0; max-height: 355px; gap: 10px; padding-top: 5px; }
-.video-card { display: flex; flex-direction: column; align-items: stretch; padding: 5px 5px 0; min-width: 0; min-height: 0; background: #fffefa; box-shadow: 0 4px 9px #33465d20; border: 1px solid #e3e6e2; border-radius: 3px; text-align: left; }
+.videos-page { gap: 10px; justify-content: safe center; }
+.videos-page .eyebrow { margin-bottom: -4px; }
+.video-gallery { width: 100%; display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-height: 0; max-height: 320px; padding: 6px 3px; }
+.video-card { display: flex; flex-direction: column; align-items: stretch; padding: 7px 7px 0; height: 100%; width: auto; aspect-ratio: .68; max-width: 92%; min-width: 0; min-height: 0; background: #fffefa; box-shadow: 0 5px 14px #33465d24; border: 1px solid #e3e6e2; border-radius: 3px; text-align: center; transform: rotate(-2deg); }
+.video-card.square-video { aspect-ratio: .92; }
 .video-card:active { background: #eaf1f6; }
 .video-preview { position: relative; display: grid; place-items: center; width: 100%; flex: 1 1 0; min-height: 0; overflow: hidden; background: #1c354d; border-radius: 2px; }
-.video-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 48%; }
+.video-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .video-preview:after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 45%, #0b1d2e70); pointer-events: none; }
 .video-play { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; padding-left: 3px; border-radius: 50%; background: #f7fbffe5; color: #316586; font-size: 17px; box-shadow: 0 2px 8px #162a4150; }
 .video-duration { position: absolute; z-index: 1; bottom: 5px; right: 5px; padding: 2px 5px; color: #fff; background: #133048b5; border-radius: 4px; font-size: 10px; }
-.video-caption { display: block; flex-shrink: 0; padding: 8px 3px 10px; color: #41627d; font-size: 12px; line-height: 1.3; font-weight: 500; }
+.video-caption { display: block; flex-shrink: 0; padding: 7px 3px 9px; color: #41627d; font-family: var(--hand); font-size: 19px; line-height: 1.15; }
 
 .turn-leaf {
   position: absolute;
@@ -403,7 +405,7 @@ dialog h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; letter
 #video-dialog { padding: 30px 18px 20px; }
 #video-dialog h2 { font-size: 25px; line-height: 1.15; margin: 9px 35px 15px 0; }
 #memory-video { display: block; width: 100%; max-height: 62vh; max-height: 62dvh; border-radius: 5px; background: #12293e; object-fit: contain; }
-#video-error { color: #465f70; line-height: 1.5; font-size: 14px; margin-bottom: 0; }
+#video-error, #video-status { color: #465f70; line-height: 1.5; font-size: 14px; margin-bottom: 0; }
 #video-link { color: #37658c; }
 form { display: grid; gap: 14px; }
 label { display: grid; gap: 7px; font-size: 13px; color: #58768c; }
