@@ -9,15 +9,15 @@ const chapters = [
   {
     id: 'seu-dia', label: 'Seu dia', kind: 'photos', theme: 'birthday-portrait',
     title: 'Hoje é o seu dia, Soso!',
-    text: 'Feliz aniversário, Sophia! Que os seus 19 anos venham com muita alegria, saúde e coisas bonitas. Fiz esse livrinho pra celebrar seu dia e guardar algumas lembranças.',
-    doodle: 'feliz vida, Soso ♡',
+    text: 'Feliz aniversário, minha princesa! Tô muito feliz por estar te conhecendo e poder fazer parte desse pedacinho da sua vida. Fiz esse livro pra celebrar seus 19 anos e te lembrar que você é muito especial.',
+    doodle: 'feliz vida, minha Soso ♡',
     photos: [{ file: 'soso-azul.jpg', caption: 'a aniversariante mais azul', alt: 'Sophia em um quarto iluminado por luzes azuis' }]
   },
   {
     id: 'pequenas-coisas', label: 'Seu jeitinho', kind: 'photos', theme: 'scrapbook-pair',
     title: 'As pequenas coisas.',
-    text: 'Que seus 19 tenham um montão dessas coisas simples que fazem o dia ficar mais leve. Muitos sorrisos, chocolate e boas surpresas.',
-    doodle: 'que nunca falte motivo pra sorrir',
+    text: 'Gosto desse seu jeitinho, das suas caras e de como qualquer bobeira vira uma lembrança boa. Que seus 19 tenham muito chocolate, dias leves e esse seu sorriso lindo.',
+    doodle: 'adoro te ver sorrindo ♡',
     photos: [
       { file: 'soso-oculos.jpg', caption: 'o teste de óculos', alt: 'Sophia tirando uma selfie com óculos escuros' },
       { file: 'soso-chocolate.jpg', caption: 'pausa pro Kinder', alt: 'Sophia segurando um chocolate Kinder Bueno' }
@@ -26,15 +26,15 @@ const chapters = [
   {
     id: 'celular', label: 'A confusão', kind: 'photos', theme: 'phone-story',
     title: 'E o meu celular?!',
-    text: 'Aquele dia em que você levou meu celular embora pra sua cidade. Essa confusão merece uma página só dela! Que seus 19 tenham muitas histórias boas pra contar.',
-    doodle: 'essa foto não dava pra esquecer 😂',
+    text: 'Você conseguiu levar meu celular pra sua cidade e ainda deixou essa foto de lembrança. KKKK. Que venham muitas outras histórias nossas, princesa (de preferência com meu celular comigo).',
+    doodle: 'minha princesa é perigosa 😂',
     photos: [{ file: 'celular.jpg', caption: 'ai gente, que confusão danada', alt: 'Sophia mostrando o celular que levou para a cidade dela' }]
   },
   {
     id: 'juntos', label: 'Momentos juntos', kind: 'photos', theme: 'scrapbook-pair together-pair',
     title: 'Alguns momentos nossos.',
-    text: 'Tem fotos que fazem a gente lembrar de um dia inteiro. Que este seu novo ano seja cheio de momentos bons, gente querida e muitas lembranças assim.',
-    doodle: 'um pedacinho dessas histórias ♡',
+    text: 'A gente ainda tá no começo, mas já tem momentos que eu gosto de lembrar. Gosto muito de estar com você e quero descobrir, com calma, tudo de bonito que ainda podemos viver.',
+    doodle: 'gosto tanto da nossa companhia ♡',
     photos: [
       { file: 'juntos.jpg', caption: 'a selfie de milhões', alt: 'Sophia e eu fazendo uma selfie juntos' },
       { file: 'carinho.jpg', caption: 'um instante de carinho', alt: 'Um momento carinhoso entre Sophia e eu no carro', rotation: 90 }
@@ -43,8 +43,8 @@ const chapters = [
   {
     id: 'chamada', label: 'De longe', kind: 'photos', theme: 'call-story',
     title: 'Até de longe tem graça.',
-    text: 'Até uma chamada de vídeo com filtro virou lembrança. Que seu novo ciclo venha com muitas risadas, inclusive das coisas mais bobas.',
-    doodle: 'um ano de leveza e risadas',
+    text: 'Até de longe você dá um jeito de me fazer rir. Que seus 19 venham com muitas risadas, chamadas bobas e mais oportunidades de estar pertinho. Você tem um jeitinho que eu adoro.',
+    doodle: 'perigosa até de longe ♡',
     photos: [{ file: 'chamada.jpg', caption: 'com filtro e tudo', alt: 'Nossa chamada de vídeo com filtros engraçados' }]
   },
   {
@@ -54,7 +54,7 @@ const chapters = [
     id: 'cartinhas', label: 'Três desejos', kind: 'letters', title: 'Três desejos para você.'
   },
   {
-    id: 'pedido', label: 'Faça um pedido', kind: 'wish', title: 'Feliz aniversário, Soso!'
+    id: 'pedido', label: 'Faça um pedido', kind: 'wish', title: 'Feliz 19, minha princesa!'
   }
 ];
 
@@ -66,9 +66,9 @@ const videos = [
 ];
 
 const letters = [
-  { title: 'Para o seu dia', text: 'Feliz aniversário, Soso!\n\nQue hoje seja um dia especial, cheio de carinho, alegria e tudo o que te faz bem. Aproveite cada pedacinho dele. Que seja o início de uma fase muito feliz.' },
-  { title: 'Para os seus sonhos', text: 'Que os seus 19 anos venham com novas oportunidades e muitas conquistas. Que você tenha coragem para sonhar alto e calma para aproveitar cada etapa do caminho.\n\nTorço para que seus sonhos encontrem espaço para acontecer.' },
-  { title: 'Para o ano que começa', text: 'Que nunca faltem saúde, paz, pessoas queridas e boas notícias. Que esse novo ciclo traga momentos leves e lembranças bonitas.\n\nQue seja um ano tão especial quanto você merece. Feliz aniversário, Sophia!' }
+  { title: 'Para o seu dia', text: 'Minha princesa,\n\nHoje é seu dia, e eu queria te lembrar do quanto você merece ser feliz. É muito bom estar te conhecendo, descobrir seu jeitinho e guardar esses pequenos momentos com você.\n\nEspero que seus 19 anos comecem com um sorriso lindo e sejam tão especiais quanto você. Feliz aniversário, Soso!' },
+  { title: 'Para os seus sonhos', text: 'Princesa,\n\nEu torço muito por você. Que esse novo ciclo traga saúde, paz, oportunidades e coragem pra correr atrás de tudo que você deseja, do seu jeito e no seu tempo.\n\nEspero poder estar por perto pra comemorar muitas das suas conquistas e ver você feliz.' },
+  { title: 'Para o que ainda vem', text: 'Soso,\n\nA gente tá começando uma história, e eu gosto muito de como estamos nos conhecendo. Espero que venham mais encontros, conversas, risadas e até umas confusões pra gente lembrar depois.\n\nQue seja um ano lindo pra você. Feliz aniversário, minha princesa. Que alegria poder te desejar isso hoje. 💙' }
 ];
 
 // The shared birthday experience reads the files above. Local edits are available
@@ -158,7 +158,7 @@ function makePhotoPage(chapter, index) {
 
 function makeVideoPage(chapter) {
   const page = element('article', 'book-page videos-page');
-  page.append(element('h2', '', chapter.title), element('p', 'page-text', 'Algumas lembranças são ainda melhores em vídeo. Escolha uma para reviver.'));
+  page.append(element('h2', '', chapter.title), element('p', 'page-text', 'Alguns pedacinhos da nossa história que eu gosto de reviver. Aperta o play, princesa.'));
   const gallery = element('div', 'video-gallery');
   videos.forEach(video => {
     const button = element('button', 'video-card');
@@ -217,11 +217,11 @@ function birthdayCake() {
   return cake;
 }
 
-const finalMessage = 'Que todos os seus desejos se realizem. Parabéns, Soso! ♡';
+const finalMessage = 'Que seus desejos se realizem, minha princesa. Feliz 19! 💙';
 
 function makeWishPage(chapter) {
   const page = element('article', 'book-page wish-page');
-  page.append(element('p', 'eyebrow', '20 DE DEZEMBRO'), element('h2', '', chapter.title), birthdayCake(), element('p', 'page-text', 'Antes de apagar a velinha, feche os olhos e faça um pedido. Que seus 19 anos sejam inesquecíveis!'));
+  page.append(element('p', 'eyebrow', '20 DE DEZEMBRO'), element('h2', '', chapter.title), birthdayCake(), element('p', 'page-text', 'Fecha os olhos, minha princesa. Faz um pedido e apaga a velinha. Espero que seus 19 sejam cheios de tudo de bonito que você merece!'));
   const button = element('button', 'primary-button wish-action', wishMade ? 'Pedido feito. Feliz 19! ♡' : 'Apagar a vela e fazer um pedido');
   button.id = 'wish-button';
   button.disabled = wishMade;
