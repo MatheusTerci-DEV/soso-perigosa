@@ -48,12 +48,13 @@ button:focus-visible { outline: 3px solid #5182b2; outline-offset: 5px; }
   min-height: 0;
   transform: rotate(-5deg);
   transform-style: preserve-3d;
-  transition: width .95s ease, transform .95s ease;
+  transition: width .95s ease, height .95s ease, transform .95s ease;
   border-radius: 4px 12px 12px 4px;
   box-shadow: 9px 20px 36px #20466640;
 }
 .book.open {
-  width: min(92vw, 620px, 98dvh);
+  width: min(92vw, 540px, 80dvh);
+  height: min(98vw, 540px, 75dvh);
   transform: rotate(0);
   border-radius: 12px;
 }
@@ -67,9 +68,11 @@ button:focus-visible { outline: 3px solid #5182b2; outline-offset: 5px; }
   transform: translateZ(-3px);
 }
 .book.open::before {
-  inset: 1px -4px -6px;
-  border-radius: 12px;
-  box-shadow: 0 3px 0 2px #234866;
+  inset: 1px -3px -5px;
+  border-radius: 7px 9px 6px 8px;
+  border-color: #806b52;
+  background: repeating-linear-gradient(1deg, #ab9273 0 1px, #f9eed4 1px 3px);
+  box-shadow: 1px 3px 0 2px #234866;
 }
 .cover, .front, .page {
   position: absolute;
@@ -123,40 +126,23 @@ button:focus-visible { outline: 3px solid #5182b2; outline-offset: 5px; }
 }
 .page {
   display: grid;
-  grid-template-rows: 60% 40%;
+  grid-template-rows: 65% 31% 4%;
   align-items: center;
   text-align: center;
-  background: #fffdf7;
+  background: #fffdf7 url("media/blu-e-jade.jpg") left center / 200% 100% no-repeat;
   overflow: hidden;
 }
 .left { transform: rotateY(180deg); border-radius: 12px 2px 2px 12px; }
-.right { left: 50%; border-radius: 2px 12px 12px 2px; }
-.page::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(to left, #15253652, #2024340c 9%, transparent 18%);
-}
-.right::after { transform: scaleX(-1); }
-.portrait {
-  align-self: stretch;
-  margin: 8% 0 0 7%;
-  background: url("media/rio.jpg") left 18% / 200% auto no-repeat;
-  border-radius: 5px 0 0 5px;
-}
-.right .portrait {
-  margin: 8% 7% 0 0;
-  background-position: right 18%;
-  border-radius: 0 5px 5px 0;
-}
+.right { left: 50%; border-radius: 2px 12px 12px 2px; background-position: right center; }
+.page [role="img"] { align-self: stretch; }
 figure, blockquote, .message { margin: 0; }
-figure, .message { padding: 0 9%; }
+figure { padding: 0 8% 0 13%; }
+.message { padding: 0 12% 0 8%; }
 blockquote {
-  font: clamp(14px, min(4.2vw, 2.8dvh), 21px)/1.35 var(--serif);
+  font: clamp(13px, min(3.9vw, 2.65dvh), 21px)/1.26 var(--serif);
   text-wrap: balance;
 }
-figcaption { font-size: clamp(10px, 3vw, 13px); color: #61798c; margin-top: 8px; }
+figcaption { font-size: clamp(10px, 2.8vw, 13px); color: #526270; margin-top: 6px; }
 .message {
   font: 500 clamp(23px, min(7.1vw, 4.6dvh), 36px)/1.13 var(--hand);
   text-wrap: balance;
@@ -172,9 +158,7 @@ figcaption { font-size: clamp(10px, 3vw, 13px); color: #61798c; margin-top: 8px;
   box-shadow: 0 4px 10px #26476824;
 }
 @media (max-height: 490px) {
-  .page { grid-template-rows: 51% 49%; }
-  .portrait { margin-top: 4%; }
-  .right .portrait { margin-top: 4%; }
+  .page { grid-template-rows: 63% 35% 2%; }
   blockquote { font-size: 13px; }
   figcaption { margin-top: 4px; }
 }
