@@ -1,6 +1,6 @@
 # Para a princesa Sophia
 
-Toque na capa para abrir o livro e em “Fechar o livro” para voltar à capa.
+O livro abre sozinho três segundos após a página carregar. Use “Fechar o livro” para voltar à capa e “Abrir novamente” para rever a animação.
 
 Execute `node server.cjs` e abra http://127.0.0.1:4174/ para conferir a versão local. O GitHub Pages publica a raiz da branch `main`.
 

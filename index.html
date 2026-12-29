@@ -6,20 +6,20 @@
   <meta name="theme-color" content="#ffe2ab">
   <meta name="description" content="Um livrinho para a princesa Sophia.">
   <title>Para a princesa Sophia</title>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
   <link rel="preload" as="image" href="media/baia.jpg">
   <link rel="preload" as="image" href="media/blu-e-jade-diagonal.jpg">
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=11" defer></script>
 </head>
 <body>
   <main class="scene">
     <div class="book" id="book">
       <div class="cover">
-        <button class="front" id="cover" aria-label="Abrir o livro de Sophia" aria-controls="book" aria-expanded="false">
+        <div class="front">
           <span class="ornament" aria-hidden="true">✧</span>
           <span class="title">Para a princesa</span>
           <span class="name">Sophia</span>
-        </button>
+        </div>
         <article class="page left">
           <figure>
             <blockquote>“Não vou deixar você! Somos araras acorrentadas, esqueceu?”</blockquote>
@@ -33,7 +33,7 @@
         <p class="message">me passa a senha da HBO <span>😊</span></p>
       </article>
     </div>
-    <button class="toggle" id="toggle" aria-controls="book" aria-expanded="false">Toque para abrir</button>
+    <button class="toggle" id="toggle" aria-controls="book" aria-expanded="false" hidden>Fechar o livro</button>
   </main>
 </body>
 </html>

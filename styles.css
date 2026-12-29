@@ -114,7 +114,11 @@ button:focus-visible { outline: 3px solid #5182b2; outline-offset: 5px; }
   border-radius: 2px 7px 7px 2px;
 }
 .front::after { inset: calc(5% + 4px) calc(6% + 4px) calc(5% + 4px) calc(9% + 4px); opacity: .5; }
-.ornament { position: absolute; top: 17%; font-size: 32px; }
+.ornament { position: absolute; top: 17%; font-size: 32px; animation: twinkle 3s ease-in-out; }
+@keyframes twinkle {
+  0%, 100% { transform: scale(1); text-shadow: none; }
+  48% { transform: scale(1.25) rotate(12deg); text-shadow: 0 0 14px #fff1bd; }
+}
 .title {
   position: absolute;
   bottom: 60%;
@@ -170,6 +174,12 @@ figcaption { font-size: clamp(10px, 2.8vw, 13px); color: #526270; margin-top: 6p
   color: white;
   box-shadow: 0 4px 12px #1233444d;
 }
+.toggle[hidden] { display: block; visibility: hidden; }
+.open + .toggle { animation: reveal .35s .8s both; }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
 @media (min-aspect-ratio: 3/4) {
   body { background-position: center 23%; }
 }
@@ -182,4 +192,5 @@ figcaption { font-size: clamp(10px, 2.8vw, 13px); color: #526270; margin-top: 6p
 }
 @media (prefers-reduced-motion: reduce) {
   .book, .cover { transition: none; }
+  .ornament, .open + .toggle { animation: none; }
 }
