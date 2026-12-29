@@ -10,7 +10,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: #f8dbac url("media/rio-ao-entardecer.jpg") center / cover no-repeat;
+  background: #f8dbac url("media/baia.jpg") center 35% / cover no-repeat;
   color: var(--ink);
   font-family: 'DM Sans', Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
@@ -169,6 +169,9 @@ figcaption { font-size: clamp(10px, 2.8vw, 13px); color: #526270; margin-top: 6p
   background: #193e56;
   color: white;
   box-shadow: 0 4px 12px #1233444d;
+}
+@media (min-aspect-ratio: 3/4) {
+  body { background-position: center 23%; }
 }
 @media (max-height: 490px) {
   .scene { padding-top: 12px; }
