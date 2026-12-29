@@ -42,41 +42,53 @@ button:focus-visible { outline: 3px solid #5182b2; outline-offset: 5px; }
 }
 .book {
   position: relative;
-  width: min(88vw, 366px, 65dvh);
-  height: min(76dvh, 520px, 128vw);
+  width: min(72vw, 290px, 52dvh);
+  height: min(104vw, 540px, 75dvh);
   flex-shrink: 1;
   min-height: 0;
-  transform: rotate(-5deg) scale(.8);
+  transform: rotate(-5deg);
   transform-style: preserve-3d;
-  transition: transform .9s cubic-bezier(.3, .07, .2, 1);
+  transition: width .95s ease, transform .95s ease;
   border-radius: 4px 12px 12px 4px;
   box-shadow: 9px 20px 36px #20466640;
 }
-.book.open { transform: none; }
+.book.open {
+  width: min(92vw, 620px, 98dvh);
+  transform: rotate(0);
+  border-radius: 12px;
+}
 .book::before {
   content: "";
   position: absolute;
-  inset: 2px -7px -7px 3px;
+  inset: 2px -5px -7px 3px;
   border: 1px solid #b7a88b;
   border-radius: 4px 13px 13px 4px;
   background: repeating-linear-gradient(#e4d9c4 0 1px, #fffaef 1px 3px);
   transform: translateZ(-3px);
 }
-.page, .cover, .front, .back {
+.book.open::before {
+  inset: 1px -4px -6px;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 2px #234866;
+}
+.cover, .front, .page {
   position: absolute;
   inset: 0;
   border-radius: 4px 12px 12px 4px;
 }
 .cover {
   width: 100%;
-  height: 100%;
   transform-origin: left;
   transform-style: preserve-3d;
   transform: translateZ(2px);
-  transition: transform .95s cubic-bezier(.35,.05,.22,1);
+  transition: left .95s ease, width .95s ease, transform .95s ease;
 }
-.open .cover { transform: translateZ(2px) rotateY(-166deg); }
-.front, .back {
+.open .cover {
+  left: 50%;
+  width: 50%;
+  transform: translateZ(2px) rotateY(-180deg);
+}
+.front, .left {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
@@ -85,7 +97,7 @@ button:focus-visible { outline: 3px solid #5182b2; outline-offset: 5px; }
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding-left: 12px;
+  padding: 0 8% 0 12%;
   background: repeating-linear-gradient(45deg, #fff1 0 1px, transparent 1px 3px),
               linear-gradient(90deg, #173653, #476c8a 4%, #173a58 6%, #285579 10%, #356691);
   box-shadow: inset 1px 1px 4px #fffa, inset -2px -2px 4px #162e52;
@@ -99,45 +111,57 @@ button:focus-visible { outline: 3px solid #5182b2; outline-offset: 5px; }
   border-radius: 2px 7px 7px 2px;
 }
 .front::after { inset: calc(5% + 4px) calc(6% + 4px) calc(5% + 4px) calc(9% + 4px); opacity: .5; }
-.back { transform: rotateY(180deg); background: linear-gradient(90deg, #7b9cb6, #bdd2e3 10%); }
-.ornament { font-size: 30px; margin-bottom: 6%; }
-.intro { font: 500 clamp(20px, 7vw, 29px) var(--hand); color: #fffaf0; }
-.name { font: italic clamp(54px, 19vw, 83px)/1.22 var(--serif); padding-right: .1em; }
-.heart { font-family: Arial, sans-serif; color: #c74452; }
-.front .heart { margin-top: 6%; font-size: 28px; color: #ff8383; text-shadow: 0 2px 2px #16394b; }
-.date { font-size: 12px; margin-top: 9%; letter-spacing: 2px; }
-
-.page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(90deg, #e2dcca, #fffdf8 7%, #fffdf8);
-  text-align: center;
-  padding: 5% 5% 5% 7%;
-  gap: clamp(10px, 2.6dvh, 23px);
-}
-.illustration {
-  position: relative;
-  width: 100%;
-  flex-shrink: 1;
-  min-height: 0;
-  aspect-ratio: 4 / 3;
-}
-.illustration img {
-  width: 100%;
-  height: 100%;
+.ornament { font-size: 32px; margin-bottom: 7%; }
+.title { font: italic clamp(35px, 11vw, 48px)/1.15 var(--serif); text-wrap: balance; }
+.title::after {
+  content: "";
   display: block;
-  object-fit: contain;
-  mix-blend-mode: multiply;
+  margin: 22px auto 0;
+  width: 52px;
+  height: 1px;
+  background: var(--gold);
 }
-figure, blockquote, .dedication { margin: 0; }
+.page {
+  display: grid;
+  grid-template-rows: 60% 40%;
+  align-items: center;
+  text-align: center;
+  background: #fffdf7;
+  overflow: hidden;
+}
+.left { transform: rotateY(180deg); border-radius: 12px 2px 2px 12px; }
+.right { left: 50%; border-radius: 2px 12px 12px 2px; }
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to left, #15253652, #2024340c 9%, transparent 18%);
+}
+.right::after { transform: scaleX(-1); }
+.portrait {
+  align-self: stretch;
+  margin: 8% 0 0 7%;
+  background: url("media/rio.jpg") left 18% / 200% auto no-repeat;
+  border-radius: 5px 0 0 5px;
+}
+.right .portrait {
+  margin: 8% 7% 0 0;
+  background-position: right 18%;
+  border-radius: 0 5px 5px 0;
+}
+figure, blockquote, .message { margin: 0; }
+figure, .message { padding: 0 9%; }
 blockquote {
-  font: clamp(18px, min(5.9vw, 3.5dvh), 25px)/1.4 var(--serif);
+  font: clamp(14px, min(4.2vw, 2.8dvh), 21px)/1.35 var(--serif);
   text-wrap: balance;
 }
-figcaption { font-size: 13px; color: #61798c; margin-top: 8px; }
-.dedication { font: 500 clamp(22px, 7vw, 31px)/1.2 var(--hand); }
+figcaption { font-size: clamp(10px, 3vw, 13px); color: #61798c; margin-top: 8px; }
+.message {
+  font: 500 clamp(23px, min(7.1vw, 4.6dvh), 36px)/1.13 var(--hand);
+  text-wrap: balance;
+}
+.message span { font-size: .81em; }
 .toggle {
   font-size: 15px;
   min-height: 46px;
@@ -147,20 +171,12 @@ figcaption { font-size: 13px; color: #61798c; margin-top: 8px; }
   color: white;
   box-shadow: 0 4px 10px #26476824;
 }
-.hearts { position: absolute; inset: 0; pointer-events: none; }
-.hearts span {
-  position: absolute;
-  left: 50%;
-  top: 32%;
-  font: 24px Arial, sans-serif;
-  color: #dd4052;
-  opacity: 0;
-  animation: float-up 1.25s ease-out;
-}
-@keyframes float-up {
-  0% { opacity: 0; transform: translate(-50%, 0) scale(.4); }
-  20% { opacity: 1; }
-  100% { transform: translate(calc(var(--drift) - 50%), -125px) scale(1.2); opacity: 0; }
+@media (max-height: 490px) {
+  .page { grid-template-rows: 51% 49%; }
+  .portrait { margin-top: 4%; }
+  .right .portrait { margin-top: 4%; }
+  blockquote { font-size: 13px; }
+  figcaption { margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .book, .cover { transition: none; }

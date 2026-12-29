@@ -4,38 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dce9f3">
-  <meta name="description" content="Um livrinho para a Soso.">
-  <title>Para a Soso ♥</title>
-  <link rel="stylesheet" href="styles.css?v=6">
-  <link rel="preload" as="image" href="media/araras.jpg">
-  <script src="app.js?v=6" defer></script>
+  <meta name="description" content="Um livrinho para a princesa.">
+  <title>Para a princesa</title>
+  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="preload" as="image" href="media/rio.jpg">
+  <script src="app.js?v=7" defer></script>
 </head>
 <body>
   <main class="scene">
     <div class="book" id="book">
-      <article class="page" id="page" inert aria-hidden="true">
-        <button class="illustration" id="illustration" aria-label="Soltar corações para a Soso">
-          <img src="media/araras.jpg" alt="Duas ararinhas azuis juntinhas, com os bicos se tocando.">
-          <span class="hearts" aria-hidden="true"></span>
-        </button>
-        <figure>
-          <blockquote>“Não vou deixar você!<br>Somos araras acorrentadas, esqueceu?”</blockquote>
-          <figcaption>Blu para Jade · <cite>Rio</cite></figcaption>
-        </figure>
-        <p class="dedication">Feliz 19, minha princesa. <span class="heart">♥</span></p>
-      </article>
-      <button class="cover" id="cover" aria-label="Abrir o livro da Soso" aria-expanded="false" aria-controls="page">
-        <span class="front">
+      <div class="cover">
+        <button class="front" id="cover" aria-label="Abrir o livro" aria-controls="book" aria-expanded="false">
           <span class="ornament" aria-hidden="true">✧</span>
-          <span class="intro">Para a minha princesa</span>
-          <span class="name">Soso</span>
-          <span class="heart" aria-hidden="true">♥</span>
-          <span class="date">20 · 12 · 2026</span>
-        </span>
-        <span class="back" aria-hidden="true"></span>
-      </button>
+          <span class="title">Para a princesa</span>
+        </button>
+        <article class="page left">
+          <div class="portrait" role="img" aria-label="Blu encostando o bico no de Jade"></div>
+          <figure>
+            <blockquote>“Não vou deixar você! Somos araras acorrentadas, esqueceu?”</blockquote>
+            <figcaption>Blu para Jade · <cite>Rio</cite></figcaption>
+          </figure>
+        </article>
+      </div>
+      <article class="page right">
+        <div class="portrait" role="img" aria-label="Jade encostando o bico no de Blu"></div>
+        <p class="message">me passa a senha da HBO <span>😊</span></p>
+      </article>
     </div>
-    <button class="toggle" id="toggle" aria-controls="page" aria-expanded="false">Toque para abrir</button>
+    <button class="toggle" id="toggle" aria-controls="book" aria-expanded="false">Toque para abrir</button>
   </main>
 </body>
 </html>
